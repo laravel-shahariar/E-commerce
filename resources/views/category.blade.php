@@ -432,11 +432,13 @@
         const stock1Checkbox = document.getElementById('stock1');
         const stock2Checkbox = document.getElementById('stock2');
 
-        // Associate stock and brand data with each product card
+        // Associate stock, brand and rating data with each product card
         const productStockMap = @json($products->pluck('stock', 'id'));
         const productStockList = @json($products->map(fn($p) => (int)$p->stock));
         const productBrandMap = @json($products->pluck('brand_id', 'id'));
         const productBrandList = @json($products->map(fn($p) => $p->brand_id ? (int)$p->brand_id : ''));
+        const productRatingMap = @json($products->pluck('rating', 'id'));
+        const productRatingList = @json($products->map(fn($p) => (float)($p->rating ?? 4.0)));
         const allCards = document.querySelectorAll('#productsGrid .product-card');
         allCards.forEach((card, index) => {
             const href = card.getAttribute('href') || '';
@@ -458,6 +460,15 @@
             } else {
                 card.dataset.brand = '';
             }
+
+            // rating
+            if (prodId && productRatingMap[prodId] !== undefined) {
+                card.dataset.rating = productRatingMap[prodId] ?? 4.0;
+            } else if (productRatingList[index] !== undefined) {
+                card.dataset.rating = productRatingList[index];
+            } else {
+                card.dataset.rating = 4.0;
+            }
         });
 
         function filterProducts() {
@@ -469,6 +480,10 @@
             // Brand filter selection
             const selectedBrandCheckboxes = document.querySelectorAll('.brand-checkbox:checked');
             const selectedBrands = Array.from(selectedBrandCheckboxes).map(cb => cb.value.toString());
+
+            // Rating filter selection
+            const selectedRatingCheckboxes = document.querySelectorAll('.rating-checkbox:checked');
+            const selectedRatings = Array.from(selectedRatingCheckboxes).map(cb => parseFloat(cb.value));
 
             const cards = document.querySelectorAll('#productsGrid .product-card');
             let visibleCount = 0;
@@ -498,7 +513,14 @@
                     matchesBrand = selectedBrands.includes(cardBrand);
                 }
 
-                if (matchesPrice && matchesStock && matchesBrand) {
+                // Rating filter
+                let matchesRating = true;
+                if (selectedRatings.length > 0) {
+                    const cardRating = parseFloat(card.dataset.rating || 0);
+                    matchesRating = selectedRatings.some(r => cardRating >= r);
+                }
+
+                if (matchesPrice && matchesStock && matchesBrand && matchesRating) {
                     card.style.display = '';
                     visibleCount++;
                 } else {
@@ -535,6 +557,11 @@
 
         // Brand checkbox event listeners
         document.querySelectorAll('.brand-checkbox').forEach(cb => {
+            cb.addEventListener('change', filterProducts);
+        });
+
+        // Rating checkbox event listeners
+        document.querySelectorAll('.rating-checkbox').forEach(cb => {
             cb.addEventListener('change', filterProducts);
         });
 
