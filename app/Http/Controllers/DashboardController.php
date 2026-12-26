@@ -121,6 +121,9 @@ class DashboardController extends Controller
         $topProducts = product::orderByDesc('sold_count')->orderByDesc('rating')->take(5)->get(['id', 'name', 'sold_count']);
         $maxProductSold = max(1, (int) $topProducts->max('sold_count'));
 
+        // Recent orders
+        $recentOrders = order::with(['user', 'address'])->latest()->take(5)->get();
+
         return view("dashboard.home", compact(
             "total_product",
             "totalRevenue",
@@ -135,7 +138,8 @@ class DashboardController extends Controller
             "maxMonthlyRevenue",
             "ordersByStatus",
             "topProducts",
-            "maxProductSold"
+            "maxProductSold",
+            "recentOrders"
         ));
     }
 

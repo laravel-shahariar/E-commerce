@@ -510,6 +510,16 @@
             color: #ff9800;
         }
 
+        .badge-pending {
+            background: rgba(255, 0, 110, 0.15);
+            color: var(--accent);
+        }
+
+        .badge-cancelled {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+        }
+
         .action-btn {
             background: none;
             border: none;
@@ -774,7 +784,7 @@
         <div class="table-section">
             <div class="table-header">
                 <h2 class="table-title">Recent Orders</h2>
-                <a href="admin-dashboard-orders.html" class="view-all-link">View All →</a>
+                <a href="{{ route('dashboard.order') }}" class="view-all-link">View All →</a>
             </div>
             <table>
                 <thead>
@@ -788,46 +798,20 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-001</span></td>
-                        <td>Sarah Johnson</td>
-                        <td>₹5,299</td>
-                        <td><span class="badge badge-delivered">Delivered</span></td>
-                        <td>Oct 5, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=001" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-002</span></td>
-                        <td>Michael Chen</td>
-                        <td>₹8,450</td>
-                        <td><span class="badge badge-shipped">Shipped</span></td>
-                        <td>Oct 4, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=002" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-003</span></td>
-                        <td>Emily Davis</td>
-                        <td>₹3,750</td>
-                        <td><span class="badge badge-confirmed">Confirmed</span></td>
-                        <td>Oct 3, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=003" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-004</span></td>
-                        <td>James Wilson</td>
-                        <td>₹12,100</td>
-                        <td><span class="badge badge-processing">Processing</span></td>
-                        <td>Oct 2, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=004" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-005</span></td>
-                        <td>Lisa Anderson</td>
-                        <td>₹6,899</td>
-                        <td><span class="badge badge-delivered">Delivered</span></td>
-                        <td>Oct 1, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=005" class="action-btn">View</a></td>
-                    </tr>
+                    @forelse ($recentOrders ?? [] as $recentOrder)
+                        <tr>
+                            <td><span class="order-id">#ORD-{{ $recentOrder->created_at ? $recentOrder->created_at->format('Y') : date('Y') }}-{{ str_pad($recentOrder->id, 3, '0', STR_PAD_LEFT) }}</span></td>
+                            <td>{{ $recentOrder->address->name ?? $recentOrder->user->name ?? 'Guest' }}</td>
+                            <td>₹{{ number_format($recentOrder->grand_total, 0) }}</td>
+                            <td><span class="badge badge-{{ strtolower($recentOrder->status) }}">{{ ucfirst($recentOrder->status) }}</span></td>
+                            <td>{{ $recentOrder->created_at ? $recentOrder->created_at->format('M j, Y') : 'N/A' }}</td>
+                            <td><a href="{{ url('/dashboard/order/details?id=' . $recentOrder->id) }}" class="action-btn">View</a></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--gray-500);">No recent orders found.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
