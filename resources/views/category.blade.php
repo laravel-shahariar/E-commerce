@@ -517,7 +517,7 @@
                 let matchesRating = true;
                 if (selectedRatings.length > 0) {
                     const cardRating = parseFloat(card.dataset.rating || 0);
-                    matchesRating = selectedRatings.some(r => cardRating >= r);
+                    matchesRating = selectedRatings.some(r => Math.floor(cardRating) === r);
                 }
 
                 if (matchesPrice && matchesStock && matchesBrand && matchesRating) {

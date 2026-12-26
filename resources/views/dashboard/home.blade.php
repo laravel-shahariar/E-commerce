@@ -555,29 +555,37 @@
             <div class="stat-card">
                 <div class="stat-icon">💰</div>
                 <div class="stat-label">Total Revenue</div>
-                <div class="stat-value">₹12,45,890</div>
-                <div class="stat-change">↑ 12.5% from last month</div>
+                <div class="stat-value">₹{{ number_format($totalRevenue ?? 0, 0) }}</div>
+                <div class="stat-change {{ ($revenueChange ?? 0) < 0 ? 'negative' : '' }}">
+                    {{ ($revenueChange ?? 0) < 0 ? '↓' : '↑' }} {{ number_format(abs($revenueChange ?? 0), 1) }}% from last month
+                </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">📦</div>
                 <div class="stat-label">Total Orders</div>
-                <div class="stat-value">856</div>
-                <div class="stat-change">↑ 8.2% from last month</div>
+                <div class="stat-value">{{ number_format($totalOrders ?? 0) }}</div>
+                <div class="stat-change {{ ($ordersChange ?? 0) < 0 ? 'negative' : '' }}">
+                    {{ ($ordersChange ?? 0) < 0 ? '↓' : '↑' }} {{ number_format(abs($ordersChange ?? 0), 1) }}% from last month
+                </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">👥</div>
                 <div class="stat-label">Total Customers</div>
-                <div class="stat-value">3,245</div>
-                <div class="stat-change">↑ 15.3% from last month</div>
+                <div class="stat-value">{{ number_format($totalCustomers ?? 0) }}</div>
+                <div class="stat-change {{ ($customersChange ?? 0) < 0 ? 'negative' : '' }}">
+                    {{ ($customersChange ?? 0) < 0 ? '↓' : '↑' }} {{ number_format(abs($customersChange ?? 0), 1) }}% from last month
+                </div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">📊</div>
                 <div class="stat-label">Conversion Rate</div>
-                <div class="stat-value">3.8%</div>
-                <div class="stat-change negative">↓ 0.5% from last month</div>
+                <div class="stat-value">{{ number_format($conversionRate ?? 0, 1) }}%</div>
+                <div class="stat-change {{ ($conversionChange ?? 0) < 0 ? 'negative' : '' }}">
+                    {{ ($conversionChange ?? 0) < 0 ? '↓' : '↑' }} {{ number_format(abs($conversionChange ?? 0), 1) }}% from last month
+                </div>
             </div>
         </div>
 
@@ -665,7 +673,7 @@
 
     <!-- Footer -->
     <footer>
-        <p>&copy; 2024 LUXORA Admin Dashboard. All rights reserved.</p>
+        <p>&copy; {{ date('Y') }} LUXORA Admin Dashboard. All rights reserved.</p>
     </footer>
 
     <script>
