@@ -71,7 +71,72 @@ class DashboardController extends Controller
         $lastMonthConversionRate = $usersEndOfLastMonth > 0 ? ($lastMonthBuyers / $usersEndOfLastMonth) * 100 : 0.0;
         $conversionChange = round($thisMonthConversionRate - $lastMonthConversionRate, 1);
 
-        return view("dashboard.home", compact("total_product", "totalRevenue", "revenueChange", "totalOrders", "ordersChange", "totalCustomers", "customersChange", "conversionRate", "conversionChange"));
+        // Revenue trend for the last 6 months (excluding cancelled orders)
+        $sixMonthsStart = $now->copy()->subMonthsNoOverflow(5)->startOfMonth();
+        $recentRevenueOrders = order::where('status', '!=', 'cancelled')->where('created_at', '>=', $sixMonthsStart)->get(['grand_total', 'created_at']);
+
+        $revenueByMonth = [];
+        foreach ($recentRevenueOrders as $recentOrder) {
+            if ($recentOrder->created_at) {
+                $monthKey = $recentOrder->created_at->format('Y-m');
+                $revenueByMonth[$monthKey] = ($revenueByMonth[$monthKey] ?? 0.0) + (float) $recentOrder->grand_total;
+            }
+        }
+
+        $revenueTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $monthDate = $now->copy()->subMonthsNoOverflow($i);
+            $monthKey = $monthDate->format('Y-m');
+            $revenueTrend[] = [
+                'label' => $monthDate->format('M'),
+                'amount' => round($revenueByMonth[$monthKey] ?? 0.0, 2),
+            ];
+        }
+        $maxMonthlyRevenue = max(1, collect($revenueTrend)->max('amount'));
+
+        // Orders by status
+        $statusCounts = order::selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status');
+
+        $statusDefinitions = [
+            'delivered' => ['label' => 'Delivered', 'color' => '#00b377'],
+            'shipped' => ['label' => 'Shipped', 'color' => 'var(--accent-alt)'],
+            'processing' => ['label' => 'Processing', 'color' => '#ff9800'],
+            'pending' => ['label' => 'Pending', 'color' => 'var(--accent)'],
+            'cancelled' => ['label' => 'Cancelled', 'color' => '#ff6464'],
+        ];
+
+        $ordersByStatus = [];
+        foreach ($statusDefinitions as $statusKey => $meta) {
+            $count = (int) ($statusCounts[$statusKey] ?? 0);
+            $ordersByStatus[] = [
+                'key' => $statusKey,
+                'label' => $meta['label'],
+                'color' => $meta['color'],
+                'count' => $count,
+                'percent' => $totalOrders > 0 ? round(($count / $totalOrders) * 100, 1) : 0.0,
+            ];
+        }
+
+        // Top products by sold_count
+        $topProducts = product::orderByDesc('sold_count')->orderByDesc('rating')->take(5)->get(['id', 'name', 'sold_count']);
+        $maxProductSold = max(1, (int) $topProducts->max('sold_count'));
+
+        return view("dashboard.home", compact(
+            "total_product",
+            "totalRevenue",
+            "revenueChange",
+            "totalOrders",
+            "ordersChange",
+            "totalCustomers",
+            "customersChange",
+            "conversionRate",
+            "conversionChange",
+            "revenueTrend",
+            "maxMonthlyRevenue",
+            "ordersByStatus",
+            "topProducts",
+            "maxProductSold"
+        ));
     }
 
     public function productAdd() {

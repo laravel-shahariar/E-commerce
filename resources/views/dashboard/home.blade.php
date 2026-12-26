@@ -320,6 +320,107 @@
             justify-content: center;
             color: var(--gray-500);
             font-size: 14px;
+            padding: 16px;
+        }
+
+        .trend-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .trend-bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            gap: 6px;
+        }
+
+        .trend-bar-value {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-700);
+            white-space: nowrap;
+        }
+
+        .trend-bar-track {
+            width: 100%;
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .trend-bar-fill {
+            width: 100%;
+            max-width: 28px;
+            min-height: 4px;
+            border-radius: 4px 4px 0 0;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-alt) 100%);
+        }
+
+        .trend-bar-label {
+            font-size: 11px;
+            color: var(--gray-600);
+            font-weight: 500;
+        }
+
+        .trend-list {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .trend-list-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .trend-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--gray-800);
+        }
+
+        .trend-list-name {
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .trend-list-count {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-600);
+            white-space: nowrap;
+        }
+
+        .trend-progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .trend-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-alt) 100%);
         }
 
         /* Table Section */
@@ -595,15 +696,76 @@
             <div class="charts-grid">
                 <div class="chart-card">
                     <h3 style="margin-bottom: 20px; font-size: 16px; font-weight: 600;">Revenue Trend</h3>
-                    <div class="chart-placeholder">📈 Revenue Chart</div>
+                    <div class="chart-placeholder">
+                        @if (!empty($revenueTrend))
+                            <div class="trend-bars">
+                                @foreach ($revenueTrend as $monthData)
+                                    @php
+                                        $barPercent = ($maxMonthlyRevenue ?? 1) > 0 ? round(($monthData['amount'] / $maxMonthlyRevenue) * 100, 1) : 0;
+                                        $shortAmount = $monthData['amount'] >= 1000
+                                            ? '₹' . number_format($monthData['amount'] / 1000, 1) . 'k'
+                                            : '₹' . number_format($monthData['amount'], 0);
+                                    @endphp
+                                    <div class="trend-bar-col" title="{{ $monthData['label'] }}: ₹{{ number_format($monthData['amount'], 0) }}">
+                                        <span class="trend-bar-value">{{ $shortAmount }}</span>
+                                        <div class="trend-bar-track">
+                                            <div class="trend-bar-fill" style="height: {{ $monthData['amount'] > 0 ? max(6, $barPercent) : 3 }}%;"></div>
+                                        </div>
+                                        <span class="trend-bar-label">{{ $monthData['label'] }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            📈 No revenue data
+                        @endif
+                    </div>
                 </div>
                 <div class="chart-card">
                     <h3 style="margin-bottom: 20px; font-size: 16px; font-weight: 600;">Orders by Status</h3>
-                    <div class="chart-placeholder">📊 Status Chart</div>
+                    <div class="chart-placeholder">
+                        @if (!empty($ordersByStatus))
+                            <div class="trend-list">
+                                @foreach ($ordersByStatus as $statusItem)
+                                    <div class="trend-list-item">
+                                        <div class="trend-list-header">
+                                            <span class="trend-list-name">{{ $statusItem['label'] }}</span>
+                                            <span class="trend-list-count">{{ $statusItem['count'] }} ({{ number_format($statusItem['percent'], 1) }}%)</span>
+                                        </div>
+                                        <div class="trend-progress-track">
+                                            <div class="trend-progress-fill" style="width: {{ $statusItem['percent'] }}%; background: {{ $statusItem['color'] }};"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            📊 No order data
+                        @endif
+                    </div>
                 </div>
                 <div class="chart-card">
                     <h3 style="margin-bottom: 20px; font-size: 16px; font-weight: 600;">Top Products</h3>
-                    <div class="chart-placeholder">🏆 Products Chart</div>
+                    <div class="chart-placeholder">
+                        @if (isset($topProducts) && $topProducts->count() > 0)
+                            <div class="trend-list">
+                                @foreach ($topProducts as $topProduct)
+                                    @php
+                                        $soldPercent = ($maxProductSold ?? 1) > 0 ? round(($topProduct->sold_count / $maxProductSold) * 100, 1) : 0;
+                                    @endphp
+                                    <div class="trend-list-item" title="{{ $topProduct->name }} ({{ $topProduct->sold_count }} sold)">
+                                        <div class="trend-list-header">
+                                            <span class="trend-list-name">{{ $topProduct->name }}</span>
+                                            <span class="trend-list-count">{{ $topProduct->sold_count }} sold</span>
+                                        </div>
+                                        <div class="trend-progress-track">
+                                            <div class="trend-progress-fill" style="width: {{ $topProduct->sold_count > 0 ? max(6, $soldPercent) : 0 }}%;"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            🏆 No product data
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
