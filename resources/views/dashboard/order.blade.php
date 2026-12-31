@@ -290,6 +290,11 @@
             color: #00b377;
         }
 
+        .badge-cancelled {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+        }
+
         .action-btn {
             background: none;
             border: none;
@@ -431,22 +436,25 @@
 
         <!-- Filters -->
         <div class="filters-section">
-            <input type="text" class="search-box" placeholder="Search by Order ID or Customer...">
-            <select class="filter-select">
-                <option>All Dates</option>
-                <option>Today</option>
-                <option>Last 7 days</option>
-                <option>Last 30 days</option>
+            <input type="text" class="search-box" id="orderSearch" placeholder="Search by Order ID or Customer..." value="{{ request('search', '') }}">
+            <select class="filter-select" id="dateFilter">
+                <option value="all" {{ request('date', 'all') === 'all' ? 'selected' : '' }}>All Dates</option>
+                <option value="today" {{ request('date') === 'today' ? 'selected' : '' }}>Today</option>
+                <option value="7days" {{ request('date') === '7days' ? 'selected' : '' }}>Last 7 days</option>
+                <option value="30days" {{ request('date') === '30days' ? 'selected' : '' }}>Last 30 days</option>
             </select>
         </div>
 
         <!-- Status Filters -->
+        @php
+            $activeStatus = strtolower(request('status', 'all'));
+        @endphp
         <div class="status-filters">
-            <button class="status-btn active" onclick="filterStatus(this, 'all')">All Orders</button>
-            <button class="status-btn" onclick="filterStatus(this, 'confirmed')">Confirmed</button>
-            <button class="status-btn" onclick="filterStatus(this, 'processing')">Processing</button>
-            <button class="status-btn" onclick="filterStatus(this, 'shipped')">Shipped</button>
-            <button class="status-btn" onclick="filterStatus(this, 'delivered')">Delivered</button>
+            <button class="status-btn {{ $activeStatus === 'all' ? 'active' : '' }}" onclick="filterStatus(this, 'all')">All Orders</button>
+            <button class="status-btn {{ $activeStatus === 'confirmed' ? 'active' : '' }}" onclick="filterStatus(this, 'confirmed')">Confirmed</button>
+            <button class="status-btn {{ $activeStatus === 'processing' ? 'active' : '' }}" onclick="filterStatus(this, 'processing')">Processing</button>
+            <button class="status-btn {{ $activeStatus === 'shipped' ? 'active' : '' }}" onclick="filterStatus(this, 'shipped')">Shipped</button>
+            <button class="status-btn {{ $activeStatus === 'delivered' ? 'active' : '' }}" onclick="filterStatus(this, 'delivered')">Delivered</button>
         </div>
 
         <!-- Orders Table -->
@@ -463,90 +471,50 @@
                         <th>Action</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-001</span></td>
-                        <td>
-                            <div class="customer-info">
-                                <div class="customer-avatar">SJ</div>
-                                <span>Sarah Johnson</span>
-                            </div>
-                        </td>
-                        <td>3 items</td>
-                        <td>₹15,899</td>
-                        <td><span class="badge badge-delivered">Delivered</span></td>
-                        <td>Oct 5, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=001" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-002</span></td>
-                        <td>
-                            <div class="customer-info">
-                                <div class="customer-avatar" style="background: linear-gradient(135deg, #00d9ff, #00b3ff);">MC</div>
-                                <span>Michael Chen</span>
-                            </div>
-                        </td>
-                        <td>2 items</td>
-                        <td>₹8,450</td>
-                        <td><span class="badge badge-shipped">Shipped</span></td>
-                        <td>Oct 4, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=002" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-003</span></td>
-                        <td>
-                            <div class="customer-info">
-                                <div class="customer-avatar" style="background: linear-gradient(135deg, #ff6b9d, #c06c84);">ED</div>
-                                <span>Emily Davis</span>
-                            </div>
-                        </td>
-                        <td>1 item</td>
-                        <td>₹3,750</td>
-                        <td><span class="badge badge-confirmed">Confirmed</span></td>
-                        <td>Oct 3, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=003" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-004</span></td>
-                        <td>
-                            <div class="customer-info">
-                                <div class="customer-avatar" style="background: linear-gradient(135deg, #ffa502, #ffcd39);">JW</div>
-                                <span>James Wilson</span>
-                            </div>
-                        </td>
-                        <td>5 items</td>
-                        <td>₹22,100</td>
-                        <td><span class="badge badge-processing">Processing</span></td>
-                        <td>Oct 2, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=004" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-005</span></td>
-                        <td>
-                            <div class="customer-info">
-                                <div class="customer-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">LA</div>
-                                <span>Lisa Anderson</span>
-                            </div>
-                        </td>
-                        <td>2 items</td>
-                        <td>₹6,899</td>
-                        <td><span class="badge badge-delivered">Delivered</span></td>
-                        <td>Oct 1, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=005" class="action-btn">View</a></td>
-                    </tr>
-                    <tr>
-                        <td><span class="order-id">#ORD-2024-006</span></td>
-                        <td>
-                            <div class="customer-info">
-                                <div class="customer-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">RB</div>
-                                <span>Robert Brown</span>
-                            </div>
-                        </td>
-                        <td>4 items</td>
-                        <td>₹18,500</td>
-                        <td><span class="badge badge-confirmed">Confirmed</span></td>
-                        <td>Sep 30, 2024</td>
-                        <td><a href="admin-dashboard-order-detail.html?id=006" class="action-btn">View</a></td>
+                <tbody id="ordersTableBody">
+                    @php
+                        $avatarGradients = [
+                            '',
+                            'background: linear-gradient(135deg, #00d9ff, #00b3ff);',
+                            'background: linear-gradient(135deg, #ff6b9d, #c06c84);',
+                            'background: linear-gradient(135deg, #ffa502, #ffcd39);',
+                            'background: linear-gradient(135deg, #667eea, #764ba2);',
+                            'background: linear-gradient(135deg, #f093fb, #f5576c);',
+                        ];
+                    @endphp
+                    @forelse ($orders ?? [] as $index => $orderItem)
+                        @php
+                            $customerName = $orderItem->address->name ?? $orderItem->user->name ?? 'Guest';
+                            $nameParts = preg_split('/\s+/', trim($customerName));
+                            $initials = count($nameParts) >= 2 ? strtoupper(substr($nameParts[0], 0, 1) . substr($nameParts[1], 0, 1)) : strtoupper(substr($customerName, 0, 2));
+                            $itemCount = $orderItem->items->sum('quantity') ?: $orderItem->items->count();
+                            $displayStatus = $orderItem->status === 'pending' ? 'confirmed' : strtolower($orderItem->status);
+                            $orderYear = $orderItem->created_at ? $orderItem->created_at->format('Y') : date('Y');
+                            $orderCode = '#ORD-' . $orderYear . '-' . str_pad($orderItem->id, 3, '0', STR_PAD_LEFT);
+                            $avatarStyle = $avatarGradients[$index % count($avatarGradients)];
+                            $orderDateIso = $orderItem->created_at ? $orderItem->created_at->format('Y-m-d') : '';
+                        @endphp
+                        <tr class="order-row" data-order-id="{{ strtolower($orderCode . ' ' . $orderItem->id) }}" data-customer="{{ strtolower($customerName) }}" data-status="{{ $displayStatus }}" data-date="{{ $orderDateIso }}">
+                            <td><span class="order-id">{{ $orderCode }}</span></td>
+                            <td>
+                                <div class="customer-info">
+                                    <div class="customer-avatar" @if($avatarStyle) style="{{ $avatarStyle }}" @endif>{{ $initials }}</div>
+                                    <span>{{ $customerName }}</span>
+                                </div>
+                            </td>
+                            <td>{{ $itemCount }} {{ $itemCount === 1 ? 'item' : 'items' }}</td>
+                            <td>₹{{ number_format($orderItem->grand_total, 0) }}</td>
+                            <td><span class="badge badge-{{ $displayStatus }}">{{ ucfirst($displayStatus) }}</span></td>
+                            <td>{{ $orderItem->created_at ? $orderItem->created_at->format('M j, Y') : 'N/A' }}</td>
+                            <td><a href="{{ url('/dashboard/order/details?id=' . $orderItem->id) }}" class="action-btn">View</a></td>
+                        </tr>
+                    @empty
+                        <tr id="emptyOrdersRow">
+                            <td colspan="7" style="text-align: center; color: var(--gray-500);">No orders found.</td>
+                        </tr>
+                    @endforelse
+                    <tr id="noFilterMatchRow" style="display: none;">
+                        <td colspan="7" style="text-align: center; color: var(--gray-500);">No orders match the selected filters.</td>
                     </tr>
                 </tbody>
             </table>
@@ -571,12 +539,85 @@
             }
         }
 
+        let currentStatusFilter = '{{ strtolower(request('status', 'all')) }}';
+
+        function applyOrderFilters() {
+            const searchInput = document.getElementById('orderSearch');
+            const dateSelect = document.getElementById('dateFilter');
+            const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const dateValue = dateSelect ? dateSelect.value : 'all';
+
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const sevenDaysStart = new Date(todayStart);
+            sevenDaysStart.setDate(sevenDaysStart.getDate() - 7);
+            const thirtyDaysStart = new Date(todayStart);
+            thirtyDaysStart.setDate(thirtyDaysStart.getDate() - 30);
+
+            const rows = document.querySelectorAll('#ordersTableBody .order-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const orderIdText = row.dataset.orderId || '';
+                const customerText = row.dataset.customer || '';
+                const rowStatus = row.dataset.status || '';
+                const rowDateStr = row.dataset.date || '';
+
+                // Search match
+                const matchesSearch = !searchTerm || orderIdText.includes(searchTerm) || customerText.includes(searchTerm);
+
+                // Status match
+                const matchesStatus = currentStatusFilter === 'all' || rowStatus === currentStatusFilter;
+
+                // Date match
+                let matchesDate = true;
+                if (dateValue !== 'all') {
+                    if (!rowDateStr) {
+                        matchesDate = false;
+                    } else {
+                        const parts = rowDateStr.split('-');
+                        const rowDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                        if (dateValue === 'today') {
+                            matchesDate = rowDate.getTime() === todayStart.getTime();
+                        } else if (dateValue === '7days') {
+                            matchesDate = rowDate >= sevenDaysStart;
+                        } else if (dateValue === '30days') {
+                            matchesDate = rowDate >= thirtyDaysStart;
+                        }
+                    }
+                }
+
+                if (matchesSearch && matchesStatus && matchesDate) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            const noMatchRow = document.getElementById('noFilterMatchRow');
+            if (noMatchRow) {
+                noMatchRow.style.display = (rows.length > 0 && visibleCount === 0) ? '' : 'none';
+            }
+        }
+
         function filterStatus(btn, status) {
             document.querySelectorAll('.status-btn').forEach(b => {
                 b.classList.remove('active');
             });
             btn.classList.add('active');
-            alert(`Filtering by: ${status}`);
+            currentStatusFilter = status;
+            applyOrderFilters();
+        }
+
+        const orderSearchInput = document.getElementById('orderSearch');
+        if (orderSearchInput) {
+            orderSearchInput.addEventListener('input', applyOrderFilters);
+        }
+
+        const dateFilterSelect = document.getElementById('dateFilter');
+        if (dateFilterSelect) {
+            dateFilterSelect.addEventListener('change', applyOrderFilters);
         }
 
         function logout() {

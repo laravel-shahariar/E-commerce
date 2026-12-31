@@ -143,6 +143,51 @@ class DashboardController extends Controller
         ));
     }
 
+    public function orders(Request $request) {
+        $query = order::with(['user', 'address', 'items'])->latest();
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $status = strtolower(trim($request->status));
+            if ($status === 'confirmed') {
+                $query->whereIn('status', ['pending', 'confirmed']);
+            } else {
+                $query->where('status', $status);
+            }
+        }
+
+        if ($request->filled('date') && $request->date !== 'all') {
+            $dateFilter = $request->date;
+            if ($dateFilter === 'today') {
+                $query->whereDate('created_at', Carbon::today());
+            } elseif ($dateFilter === '7days') {
+                $query->where('created_at', '>=', Carbon::now()->subDays(7)->startOfDay());
+            } elseif ($dateFilter === '30days') {
+                $query->where('created_at', '>=', Carbon::now()->subDays(30)->startOfDay());
+            }
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $numericId = preg_replace('/^#?ORD-\d{4}-0*/i', '', $search);
+            $query->where(function ($q) use ($search, $numericId) {
+                if (is_numeric($numericId) && $numericId !== '') {
+                    $q->where('id', (int) $numericId);
+                }
+                $q->orWhere('id', 'like', '%' . $search . '%')
+                    ->orWhereHas('address', function ($aq) use ($search) {
+                        $aq->where('name', 'like', '%' . $search . '%');
+                    })
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', '%' . $search . '%');
+                    });
+            });
+        }
+
+        $orders = $query->get();
+
+        return view("dashboard.order", compact("orders"));
+    }
+
     public function productAdd() {
         $categories = category::all();
         $brands = brand::all();
