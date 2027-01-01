@@ -500,6 +500,109 @@
                 font-size: 13px;
             }
         }
+
+        /* Print View */
+        @media print {
+            @page {
+                size: auto;
+                margin: 12mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .sidebar,
+            header,
+            footer,
+            .no-print,
+            .action-buttons,
+            button,
+            form,
+            select {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .order-header {
+                margin-bottom: 18px !important;
+                padding-bottom: 0 !important;
+                border-bottom: none !important;
+                align-items: center !important;
+            }
+
+            .order-title-section h1 {
+                font-size: 24px !important;
+                font-weight: 600 !important;
+                letter-spacing: 1px !important;
+                margin-bottom: 4px !important;
+            }
+
+            .order-meta {
+                font-size: 12px !important;
+            }
+
+            .content-grid {
+                display: grid !important;
+                grid-template-columns: 1.6fr 1fr !important;
+                gap: 18px !important;
+                margin-bottom: 0 !important;
+            }
+
+            .card {
+                background: #ffffff !important;
+                border: 1px solid #d9d9d9 !important;
+                border-radius: 8px !important;
+                padding: 16px !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .card + .card {
+                margin-top: 16px !important;
+            }
+
+            .card-title {
+                font-size: 14px !important;
+                margin-bottom: 12px !important;
+            }
+
+            .item {
+                padding: 10px 0 !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .item-image {
+                width: 54px !important;
+                height: 54px !important;
+                font-size: 24px !important;
+            }
+
+            .summary,
+            .customer-card {
+                background: #f7f7f7 !important;
+                padding: 12px !important;
+            }
+
+            .summary-row {
+                padding: 5px 0 !important;
+                font-size: 13px !important;
+            }
+
+            .timeline-item {
+                margin-bottom: 12px !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -534,7 +637,7 @@
         @endphp
 
         @if (session('success'))
-            <div style="background: rgba(0, 179, 119, 0.15); border: 1px solid #00b377; color: #008a5c; padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500;">
+            <div class="no-print" style="background: rgba(0, 179, 119, 0.15); border: 1px solid #00b377; color: #008a5c; padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500;">
                 ✓ {{ session('success') }}
             </div>
         @endif
@@ -547,7 +650,7 @@
             </div>
             <div class="order-status">
                 <span class="badge badge-{{ $displayStatus }}">{{ ucfirst($displayStatus) }}</span>
-                <form method="POST" action="{{ route('dashboard.order.status', $order->id) }}" style="margin: 0;">
+                <form class="no-print" method="POST" action="{{ route('dashboard.order.status', $order->id) }}" style="margin: 0;">
                     @csrf
                     <select name="status" class="action-btn" onchange="this.form.submit()" aria-label="Change order status">
                         <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Confirmed</option>
@@ -557,7 +660,7 @@
                         <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                     </select>
                 </form>
-                <div class="action-buttons">
+                <div class="action-buttons no-print">
                     <button class="action-btn primary" onclick="window.print()">Print</button>
                     <button class="action-btn" onclick="window.print()">Invoice</button>
                 </div>
@@ -748,7 +851,7 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="card" style="margin-top: 25px;">
+                <div class="card no-print" style="margin-top: 25px;">
                     <div class="action-buttons" style="flex-direction: column; gap: 10px;">
                         <button class="action-btn" style="width: 100%;">📧 Send Email</button>
                         <button class="action-btn" style="width: 100%;">📞 Contact Customer</button>
