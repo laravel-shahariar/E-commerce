@@ -198,6 +198,16 @@
             color: #ff9800;
         }
 
+        .badge-confirmed {
+            background: rgba(0, 179, 119, 0.2);
+            color: #00b377;
+        }
+
+        .badge-cancelled {
+            background: rgba(255, 100, 100, 0.2);
+            color: #ff6464;
+        }
+
         .action-buttons {
             display: flex;
             gap: 10px;
@@ -509,17 +519,28 @@
 
     <!-- Main Content -->
     <main class="main-content">
+        @php
+            $orderYear = $order->created_at ? $order->created_at->format('Y') : date('Y');
+            $orderCode = '#ORD-' . $orderYear . '-' . str_pad($order->id, 3, '0', STR_PAD_LEFT);
+            $displayStatus = $order->status === 'pending' ? 'confirmed' : strtolower($order->status);
+            $customerName = $order->user->name ?? ($order->address->name ?? 'Guest');
+            $shippingName = $order->address->name ?? $customerName;
+            $customerEmail = $order->user->email ?? ($order->address->email ?? 'N/A');
+            $customerPhone = $order->address->phone_number ?? ($order->user->phone_number ?? 'N/A');
+            $memberSince = $order->user && $order->user->created_at ? $order->user->created_at->format('M Y') : 'N/A';
+        @endphp
+
         <!-- Order Header -->
         <div class="order-header">
             <div class="order-title-section">
-                <h1>#ORD-2024-001</h1>
-                <div class="order-meta">Placed on October 5, 2024 at 2:30 PM</div>
+                <h1>{{ $orderCode }}</h1>
+                <div class="order-meta">Placed on {{ $order->created_at ? $order->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</div>
             </div>
             <div class="order-status">
-                <span class="badge badge-delivered">Delivered</span>
+                <span class="badge badge-{{ $displayStatus }}">{{ ucfirst($displayStatus) }}</span>
                 <div class="action-buttons">
-                    <button class="action-btn primary">Print</button>
-                    <button class="action-btn">Invoice</button>
+                    <button class="action-btn primary" onclick="window.print()">Print</button>
+                    <button class="action-btn" onclick="window.print()">Invoice</button>
                 </div>
             </div>
         </div>
@@ -532,35 +553,44 @@
                 <div class="card">
                     <div class="card-title">📦 Order Items</div>
                     <div class="order-items">
-                        <div class="item">
-                            <div class="item-image">👗</div>
-                            <div class="item-details">
-                                <div class="item-name">Elegant Dress</div>
-                                <div class="item-meta">Size: M | Color: Black</div>
-                                <div class="item-meta">Quantity: 1</div>
-                                <div class="item-price">₹4,999</div>
+                        @forelse ($order->items as $item)
+                            @php
+                                $itemImage = $item->image ?? ($item->product ? $item->product->image : null);
+                            @endphp
+                            <div class="item">
+                                <div class="item-image">
+                                    @if ($itemImage && file_exists(public_path('photo/' . $itemImage)))
+                                        <img src="{{ asset('photo/' . $itemImage) }}" alt="{{ $item->product->name ?? 'Product' }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                                    @elseif ($itemImage && file_exists(public_path($itemImage)))
+                                        <img src="{{ asset($itemImage) }}" alt="{{ $item->product->name ?? 'Product' }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                                    @elseif ($itemImage && (filter_var($itemImage, FILTER_VALIDATE_URL) || str_starts_with($itemImage, 'http')))
+                                        <img src="{{ $itemImage }}" alt="{{ $item->product->name ?? 'Product' }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                                    @else
+                                        {{ $itemImage ?: '📦' }}
+                                    @endif
+                                </div>
+                                <div class="item-details">
+                                    <div class="item-name">{{ $item->product->name ?? 'Product #' . $item->product_id }}</div>
+                                    @if ($item->product && ($item->product->size || $item->product->brand))
+                                        <div class="item-meta">
+                                            @if ($item->product->size)
+                                                Size: {{ $item->product->size->name }}
+                                            @endif
+                                            @if ($item->product->size && $item->product->brand)
+                                                |
+                                            @endif
+                                            @if ($item->product->brand)
+                                                Brand: {{ $item->product->brand->name }}
+                                            @endif
+                                        </div>
+                                    @endif
+                                    <div class="item-meta">Quantity: {{ $item->quantity }}</div>
+                                    <div class="item-price">₹{{ number_format($item->total_price, 0) }}</div>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="item">
-                            <div class="item-image">👠</div>
-                            <div class="item-details">
-                                <div class="item-name">Designer Shoes</div>
-                                <div class="item-meta">Size: 8 | Color: Gold</div>
-                                <div class="item-meta">Quantity: 1</div>
-                                <div class="item-price">₹5,299</div>
-                            </div>
-                        </div>
-
-                        <div class="item">
-                            <div class="item-image">👜</div>
-                            <div class="item-details">
-                                <div class="item-name">Luxury Handbag</div>
-                                <div class="item-meta">Color: Navy</div>
-                                <div class="item-meta">Quantity: 1</div>
-                                <div class="item-price">₹8,899</div>
-                            </div>
-                        </div>
+                        @empty
+                            <div class="item-meta">No items found for this order.</div>
+                        @endforelse
                     </div>
 
                     <div class="card-divider"></div>
@@ -569,23 +599,23 @@
                     <div class="summary">
                         <div class="summary-row">
                             <span>Subtotal</span>
-                            <span>₹19,197</span>
+                            <span>₹{{ number_format($order->sub_total, 0) }}</span>
                         </div>
                         <div class="summary-row">
                             <span>Shipping</span>
-                            <span>₹500</span>
+                            <span>₹{{ number_format($order->delivery_charge, 0) }}</span>
                         </div>
                         <div class="summary-row">
                             <span>Tax</span>
-                            <span>₹3,612</span>
+                            <span>₹{{ number_format($order->vat, 0) }}</span>
                         </div>
                         <div class="summary-row">
-                            <span>Discount (SAVE10)</span>
-                            <span>-₹1,410</span>
+                            <span>Discount</span>
+                            <span>-₹{{ number_format($order->discount, 0) }}</span>
                         </div>
                         <div class="summary-row total">
                             <span>Total</span>
-                            <span>₹22,899</span>
+                            <span>₹{{ number_format($order->grand_total, 0) }}</span>
                         </div>
                     </div>
                 </div>
@@ -594,21 +624,26 @@
                 <div class="card" style="margin-top: 25px;">
                     <div class="card-title">📍 Shipping Address</div>
                     <div class="customer-card">
-                        <div class="customer-name">Sarah Johnson</div>
-                        <div class="customer-detail">Flat 5A, Sunset Apartments</div>
-                        <div class="customer-detail">Marine Drive, Bandra West</div>
-                        <div class="customer-detail">Mumbai, Maharashtra 400050</div>
-                        <div class="customer-detail">India</div>
-                        <div class="customer-detail" style="margin-top: 8px;"><strong>Phone:</strong> +91 98765-43210</div>
+                        <div class="customer-name">{{ $shippingName }}</div>
+                        @if ($order->address)
+                            <div class="customer-detail">{{ $order->address->address }}</div>
+                            <div class="customer-detail">
+                                {{ collect([$order->address->district, $order->address->city, $order->address->province])->filter()->unique()->implode(', ') }}
+                                {{ $order->address->postal_code }}
+                            </div>
+                        @else
+                            <div class="customer-detail">No shipping address available.</div>
+                        @endif
+                        <div class="customer-detail" style="margin-top: 8px;"><strong>Phone:</strong> {{ $customerPhone }}</div>
                     </div>
                 </div>
 
                 <!-- Payment Info -->
                 <div class="card" style="margin-top: 25px;">
                     <div class="card-title">💳 Payment Details</div>
-                    <div class="customer-detail" style="margin-bottom: 10px;"><strong>Method:</strong> Credit Card</div>
-                    <div class="customer-detail" style="margin-bottom: 10px;"><strong>Card:</strong> Visa ending in 4242</div>
-                    <div class="customer-detail"><strong>Status:</strong> <span class="badge badge-delivered" style="font-size: 11px;">Paid</span></div>
+                    <div class="customer-detail" style="margin-bottom: 10px;"><strong>Method:</strong> Standard Checkout</div>
+                    <div class="customer-detail" style="margin-bottom: 10px;"><strong>Amount:</strong> ₹{{ number_format($order->grand_total, 0) }}</div>
+                    <div class="customer-detail"><strong>Status:</strong> <span class="badge badge-{{ $displayStatus }}" style="font-size: 11px;">{{ $order->status === 'cancelled' ? 'Cancelled' : ($order->status === 'delivered' ? 'Paid' : ucfirst($displayStatus)) }}</span></div>
                 </div>
             </div>
 
@@ -618,19 +653,19 @@
                 <div class="card">
                     <div class="card-title">👤 Customer Info</div>
                     <div class="customer-card">
-                        <div class="customer-name">Sarah Johnson</div>
-                        <div class="customer-detail"><strong>Email:</strong> sarah@example.com</div>
-                        <div class="customer-detail"><strong>Phone:</strong> +91 98765-43210</div>
-                        <div class="customer-detail"><strong>Member Since:</strong> Aug 2023</div>
+                        <div class="customer-name">{{ $customerName }}</div>
+                        <div class="customer-detail"><strong>Email:</strong> {{ $customerEmail }}</div>
+                        <div class="customer-detail"><strong>Phone:</strong> {{ $customerPhone }}</div>
+                        <div class="customer-detail"><strong>Member Since:</strong> {{ $memberSince }}</div>
                     </div>
                     <div style="padding: 15px; background: var(--gray-100); border-radius: 8px;">
                         <div class="summary-row" style="margin-bottom: 8px;">
                             <span>Total Orders</span>
-                            <span style="font-weight: 600;">12</span>
+                            <span style="font-weight: 600;">{{ number_format($customerOrderCount ?? 0) }}</span>
                         </div>
                         <div class="summary-row">
                             <span>Total Spent</span>
-                            <span style="font-weight: 600; color: var(--accent);">₹89,200</span>
+                            <span style="font-weight: 600; color: var(--accent);">₹{{ number_format($customerTotalSpent ?? 0, 0) }}</span>
                         </div>
                     </div>
                 </div>
@@ -641,39 +676,55 @@
                     <div class="timeline">
                         <div class="timeline-item">
                             <div class="timeline-content">
-                                <div class="timeline-time">Oct 5, 2:30 PM</div>
+                                <div class="timeline-time">{{ $order->created_at ? $order->created_at->format('M j, g:i A') : 'N/A' }}</div>
                                 <div class="timeline-description">Order Placed</div>
                             </div>
                         </div>
 
-                        <div class="timeline-item">
-                            <div class="timeline-content">
-                                <div class="timeline-time">Oct 5, 3:45 PM</div>
-                                <div class="timeline-description">Order Confirmed</div>
+                        @if (in_array($order->status, ['pending', 'processing', 'shipped', 'delivered']))
+                            <div class="timeline-item">
+                                <div class="timeline-content">
+                                    <div class="timeline-time">{{ $order->created_at ? $order->created_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-description">Order Confirmed</div>
+                                </div>
                             </div>
-                        </div>
+                        @endif
 
-                        <div class="timeline-item">
-                            <div class="timeline-content">
-                                <div class="timeline-time">Oct 6, 9:00 AM</div>
-                                <div class="timeline-description">Processing Started</div>
+                        @if (in_array($order->status, ['processing', 'shipped', 'delivered']))
+                            <div class="timeline-item">
+                                <div class="timeline-content">
+                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-description">Processing Started</div>
+                                </div>
                             </div>
-                        </div>
+                        @endif
 
-                        <div class="timeline-item">
-                            <div class="timeline-content">
-                                <div class="timeline-time">Oct 7, 2:15 PM</div>
-                                <div class="timeline-description">Shipped via FedEx</div>
-                                <div class="timeline-description" style="color: var(--accent); font-weight: 600; margin-top: 3px;">Tracking: FX123456789</div>
+                        @if (in_array($order->status, ['shipped', 'delivered']))
+                            <div class="timeline-item">
+                                <div class="timeline-content">
+                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-description">Shipped</div>
+                                </div>
                             </div>
-                        </div>
+                        @endif
 
-                        <div class="timeline-item">
-                            <div class="timeline-content">
-                                <div class="timeline-time">Oct 9, 11:30 AM</div>
-                                <div class="timeline-description">Delivered</div>
+                        @if ($order->status === 'delivered')
+                            <div class="timeline-item">
+                                <div class="timeline-content">
+                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-description">Delivered</div>
+                                </div>
                             </div>
-                        </div>
+                        @endif
+
+                        @if ($order->status === 'cancelled')
+                            <div class="timeline-item">
+                                <div class="timeline-content">
+                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-description">Cancelled</div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
 

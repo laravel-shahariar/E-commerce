@@ -73,7 +73,6 @@ Route::middleware(["auth", "verified"])->group(function () {
     Route::match(["post", "put"], "/dashboard/product/edit/{product}", [DashboardController::class, "productUpdate"])->name("dashboard.product.update");
 
     Route::get("/dashboard/order", [DashboardController::class, "orders"])->name("dashboard.order");
-
     Route::get("/dashboard/order/details", [DashboardController::class, "orderDetail"])->name("dashboard.order.detail");
 
     Route::get("/dashboard/customer", function () {

@@ -506,7 +506,7 @@
                             <td>₹{{ number_format($orderItem->grand_total, 0) }}</td>
                             <td><span class="badge badge-{{ $displayStatus }}">{{ ucfirst($displayStatus) }}</span></td>
                             <td>{{ $orderItem->created_at ? $orderItem->created_at->format('M j, Y') : 'N/A' }}</td>
-                            <td><a href="{{ url('/dashboard/order/details?id=' . $orderItem->id) }}" class="action-btn">View</a></td>
+                            <td><a href="{{ route('dashboard.order.detail', ['id' => $orderItem->id]) }}" class="action-btn">View</a></td>
                         </tr>
                     @empty
                         <tr id="emptyOrdersRow">

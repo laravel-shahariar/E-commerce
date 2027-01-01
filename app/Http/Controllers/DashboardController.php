@@ -188,6 +188,28 @@ class DashboardController extends Controller
         return view("dashboard.order", compact("orders"));
     }
 
+    public function orderDetail(Request $request) {
+        $orderId = $request->query('id') ?? $request->query('order_id');
+
+        $orderQuery = order::with(['user', 'address', 'items.product.size', 'items.product.brand', 'items.product.category']);
+
+        if ($orderId) {
+            $order = $orderQuery->findOrFail($orderId);
+        } elseif ($request->filled('product_id')) {
+            $productId = $request->query('product_id');
+            $order = $orderQuery->whereHas('items', function ($q) use ($productId) {
+                $q->where('product_id', $productId);
+            })->latest()->firstOrFail();
+        } else {
+            $order = $orderQuery->latest()->firstOrFail();
+        }
+
+        $customerOrderCount = order::where('user_id', $order->user_id)->count();
+        $customerTotalSpent = (float) order::where('user_id', $order->user_id)->where('status', '!=', 'cancelled')->sum('grand_total');
+
+        return view("dashboard.order-detail", compact("order", "customerOrderCount", "customerTotalSpent"));
+    }
+
     public function productAdd() {
         $categories = category::all();
         $brands = brand::all();
