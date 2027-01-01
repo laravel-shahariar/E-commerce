@@ -530,6 +530,12 @@
             $memberSince = $order->user && $order->user->created_at ? $order->user->created_at->format('M Y') : 'N/A';
         @endphp
 
+        @if (session('success'))
+            <div style="background: rgba(0, 179, 119, 0.15); border: 1px solid #00b377; color: #008a5c; padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500;">
+                ✓ {{ session('success') }}
+            </div>
+        @endif
+
         <!-- Order Header -->
         <div class="order-header">
             <div class="order-title-section">
@@ -538,6 +544,16 @@
             </div>
             <div class="order-status">
                 <span class="badge badge-{{ $displayStatus }}">{{ ucfirst($displayStatus) }}</span>
+                <form method="POST" action="{{ route('dashboard.order.status', $order->id) }}" style="margin: 0;">
+                    @csrf
+                    <select name="status" class="action-btn" onchange="this.form.submit()" aria-label="Change order status">
+                        <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Confirmed</option>
+                        <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Packed / Processing</option>
+                        <option value="shipped" {{ $order->status === 'shipped' ? 'selected' : '' }}>Shipped</option>
+                        <option value="delivered" {{ $order->status === 'delivered' ? 'selected' : '' }}>Delivered</option>
+                        <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                    </select>
+                </form>
                 <div class="action-buttons">
                     <button class="action-btn primary" onclick="window.print()">Print</button>
                     <button class="action-btn" onclick="window.print()">Invoice</button>

@@ -210,6 +210,20 @@ class DashboardController extends Controller
         return view("dashboard.order-detail", compact("order", "customerOrderCount", "customerTotalSpent"));
     }
 
+    public function orderUpdateStatus(Request $request, $id) {
+        $validated = $request->validate([
+            'status' => 'required|in:pending,processing,shipped,delivered,cancelled',
+        ]);
+
+        $order = order::findOrFail($id);
+        $order->status = $validated['status'];
+        $order->save();
+
+        $order->items()->update(['status' => $validated['status']]);
+
+        return redirect()->back()->with('success', 'Order status updated successfully!');
+    }
+
     public function productAdd() {
         $categories = category::all();
         $brands = brand::all();

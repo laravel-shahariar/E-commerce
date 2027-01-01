@@ -74,6 +74,7 @@ Route::middleware(["auth", "verified"])->group(function () {
 
     Route::get("/dashboard/order", [DashboardController::class, "orders"])->name("dashboard.order");
     Route::get("/dashboard/order/details", [DashboardController::class, "orderDetail"])->name("dashboard.order.detail");
+    Route::post("/dashboard/order/details/{order}/status", [DashboardController::class, "orderUpdateStatus"])->name("dashboard.order.status");
 
     Route::get("/dashboard/customer", function () {
         return view("dashboard.customer");
