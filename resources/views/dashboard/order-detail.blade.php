@@ -528,6 +528,9 @@
             $customerEmail = $order->user->email ?? ($order->address->email ?? 'N/A');
             $customerPhone = $order->address->phone_number ?? ($order->user->phone_number ?? 'N/A');
             $memberSince = $order->user && $order->user->created_at ? $order->user->created_at->format('M Y') : 'N/A';
+            $placedAtIso = $order->created_at ? $order->created_at->copy()->utc()->toIso8601String() : '';
+            $updatedAtIso = $order->updated_at ? $order->updated_at->copy()->utc()->toIso8601String() : '';
+            $memberSinceIso = $order->user && $order->user->created_at ? $order->user->created_at->copy()->utc()->toIso8601String() : '';
         @endphp
 
         @if (session('success'))
@@ -540,7 +543,7 @@
         <div class="order-header">
             <div class="order-title-section">
                 <h1>{{ $orderCode }}</h1>
-                <div class="order-meta">Placed on {{ $order->created_at ? $order->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</div>
+                <div class="order-meta" @if($placedAtIso) data-utc="{{ $placedAtIso }}" data-date-format="placed" @endif>Placed on {{ $order->created_at ? $order->created_at->format('F j, Y \a\t g:i A') : 'N/A' }}</div>
             </div>
             <div class="order-status">
                 <span class="badge badge-{{ $displayStatus }}">{{ ucfirst($displayStatus) }}</span>
@@ -672,7 +675,7 @@
                         <div class="customer-name">{{ $customerName }}</div>
                         <div class="customer-detail"><strong>Email:</strong> {{ $customerEmail }}</div>
                         <div class="customer-detail"><strong>Phone:</strong> {{ $customerPhone }}</div>
-                        <div class="customer-detail"><strong>Member Since:</strong> {{ $memberSince }}</div>
+                        <div class="customer-detail"><strong>Member Since:</strong> <span @if($memberSinceIso) data-utc="{{ $memberSinceIso }}" data-date-format="month-year" @endif>{{ $memberSince }}</span></div>
                     </div>
                     <div style="padding: 15px; background: var(--gray-100); border-radius: 8px;">
                         <div class="summary-row" style="margin-bottom: 8px;">
@@ -692,7 +695,7 @@
                     <div class="timeline">
                         <div class="timeline-item">
                             <div class="timeline-content">
-                                <div class="timeline-time">{{ $order->created_at ? $order->created_at->format('M j, g:i A') : 'N/A' }}</div>
+                                <div class="timeline-time" @if($placedAtIso) data-utc="{{ $placedAtIso }}" data-date-format="timeline" @endif>{{ $order->created_at ? $order->created_at->format('M j, g:i A') : 'N/A' }}</div>
                                 <div class="timeline-description">Order Placed</div>
                             </div>
                         </div>
@@ -700,7 +703,7 @@
                         @if (in_array($order->status, ['pending', 'processing', 'shipped', 'delivered']))
                             <div class="timeline-item">
                                 <div class="timeline-content">
-                                    <div class="timeline-time">{{ $order->created_at ? $order->created_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-time" @if($placedAtIso) data-utc="{{ $placedAtIso }}" data-date-format="timeline" @endif>{{ $order->created_at ? $order->created_at->format('M j, g:i A') : 'N/A' }}</div>
                                     <div class="timeline-description">Order Confirmed</div>
                                 </div>
                             </div>
@@ -709,7 +712,7 @@
                         @if (in_array($order->status, ['processing', 'shipped', 'delivered']))
                             <div class="timeline-item">
                                 <div class="timeline-content">
-                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-time" @if($updatedAtIso) data-utc="{{ $updatedAtIso }}" data-date-format="timeline" @endif>{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
                                     <div class="timeline-description">Processing Started</div>
                                 </div>
                             </div>
@@ -718,7 +721,7 @@
                         @if (in_array($order->status, ['shipped', 'delivered']))
                             <div class="timeline-item">
                                 <div class="timeline-content">
-                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-time" @if($updatedAtIso) data-utc="{{ $updatedAtIso }}" data-date-format="timeline" @endif>{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
                                     <div class="timeline-description">Shipped</div>
                                 </div>
                             </div>
@@ -727,7 +730,7 @@
                         @if ($order->status === 'delivered')
                             <div class="timeline-item">
                                 <div class="timeline-content">
-                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-time" @if($updatedAtIso) data-utc="{{ $updatedAtIso }}" data-date-format="timeline" @endif>{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
                                     <div class="timeline-description">Delivered</div>
                                 </div>
                             </div>
@@ -736,7 +739,7 @@
                         @if ($order->status === 'cancelled')
                             <div class="timeline-item">
                                 <div class="timeline-content">
-                                    <div class="timeline-time">{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
+                                    <div class="timeline-time" @if($updatedAtIso) data-utc="{{ $updatedAtIso }}" data-date-format="timeline" @endif>{{ $order->updated_at ? $order->updated_at->format('M j, g:i A') : 'N/A' }}</div>
                                     <div class="timeline-description">Cancelled</div>
                                 </div>
                             </div>
@@ -791,6 +794,28 @@
         window.addEventListener('resize', () => {
             if (window.innerWidth > 768) {
                 document.getElementById('sidebar').classList.remove('active');
+            }
+        });
+
+        // Convert UTC timestamps to viewer's local date and time
+        document.querySelectorAll('[data-utc]').forEach(el => {
+            const utcValue = el.getAttribute('data-utc');
+            const format = el.getAttribute('data-date-format');
+            if (!utcValue) return;
+
+            const date = new Date(utcValue);
+            if (isNaN(date.getTime())) return;
+
+            if (format === 'placed') {
+                const datePart = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                const timePart = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                el.textContent = `Placed on ${datePart} at ${timePart}`;
+            } else if (format === 'timeline') {
+                const datePart = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const timePart = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                el.textContent = `${datePart}, ${timePart}`;
+            } else if (format === 'month-year') {
+                el.textContent = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
             }
         });
     </script>
